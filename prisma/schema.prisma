@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id        Int            @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  service   String
+  message   String
+  status    ContactStatus  @default(PENDING)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+enum ContactStatus {
+  PENDING
+  CONTACTED
+  IN_PROGRESS
+  COMPLETED
+  CLOSED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+
+  name         String
+  email        String   @unique
+  password     String
+
+  phone        String?
+  profileImage String?
+
+  role         Role     @default(CUSTOMER)
+
+  isActive     Boolean  @default(true)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  blogs        Blog[]
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  CUSTOMER
+}
+
+
+model Project {
+  id            Int      @id @default(autoincrement())
+
+  title         String
+  slug          String   @unique
+
+  description   String
+
+  clientName    String?
+
+  projectUrl    String?
+
+  githubUrl     String?
+
+  image         String?
+
+  technologies  String
+
+  status        ProjectStatus @default(COMPLETED)
+
+  isFeatured    Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  serviceId     Int
+  service       Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+}
+
+enum ProjectStatus {
+  COMPLETED
+  IN_PROGRESS
+  UPCOMING
+}
+
+model Service {
+  id          Int      @id @default(autoincrement())
+
+  title       String
+  slug        String   @unique
+
+  description String
+
+  image       String?
+
+  price       Float?
+
+  isFeatured  Boolean  @default(false)
+
+  isActive    Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projects    Project[]
+}
+
+model Blog {
+  id           Int      @id @default(autoincrement())
+
+  title        String
+  slug         String   @unique
+
+  content      String
+
+  image        String?
+
+  isPublished  Boolean  @default(false)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  authorId     Int
+  author       User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+}
+
+model Testimonial {
+  id           Int      @id @default(autoincrement())
+
+  clientName   String
+
+  company      String?
+
+  designation  String?
+
+  review       String
+
+  rating       Int
+
+  image        String?
+
+  isFeatured   Boolean  @default(false)
+
+  isActive     Boolean  @default(true)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Team {
+  id           Int      @id @default(autoincrement())
+
+  name         String
+
+  designation  String
+
+  bio          String?
+
+  email        String?
+
+  phone        String?
+
+  image        String?
+
+  linkedin     String?
+
+  github       String?
+
+  isActive     Boolean  @default(true)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+model FAQ {
+  id            Int      @id @default(autoincrement())
+
+  question      String
+
+  answer        String
+
+  displayOrder  Int      @default(0)
+
+  isActive      Boolean  @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Setting {
+  id            Int      @id @default(autoincrement())
+
+  siteName      String
+
+  logo          String?
+
+  favicon       String?
+
+  email         String
+
+  phone         String
+
+  address       String
+
+  facebook      String?
+
+  instagram     String?
+
+  linkedin      String?
+
+  youtube       String?
+
+  footerText    String?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
